@@ -15,6 +15,7 @@ import json, os, re, glob, datetime, collections
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 SRC = os.path.join(ROOT, "private-content", "eksu", "questions")
 OUT = os.path.join(ROOT, "private-content", "eksu", "app-data")
+PUBLIC_OUT = os.path.join(ROOT, "data", "pastq")  # committed and deployed: papers approved with scope "public" only
 APPROVALS = os.path.join(ROOT, "private-content", "eksu", "approvals.json")
 
 def norm(t):
@@ -22,9 +23,16 @@ def norm(t):
 
 def main():
     approvals = json.load(open(APPROVALS))
-    approved = {a["collection"]: a for a in approvals["approved"]}
+    approved_all = {a["collection"]: a for a in approvals["approved"]}
+    export(OUT, approved_all, approvals["notice"], "private")
+    public = {k: v for k, v in approved_all.items() if v["scope"] == "public"}
+    export(PUBLIC_OUT, public, approvals.get("publicNotice", approvals["notice"]), "public")
+
+def export(OUT, approved, notice, scope):
+    print(f"--- {scope} export -> {os.path.relpath(OUT, ROOT)}")
     os.makedirs(OUT, exist_ok=True)
     for f in glob.glob(os.path.join(OUT, "*.json")): os.remove(f)
+    if not approved: return
 
     papers = [json.load(open(p)) for p in sorted(glob.glob(os.path.join(SRC, "*.json")))]
     papers = [p for p in papers if p["collection"]["id"] in approved]
@@ -37,7 +45,7 @@ def main():
             if q["status"] == "verified": keyed[(norm(q["q"]), q["concept"])].append(q["id"])
 
     index = {"generatedAt": datetime.datetime.now().isoformat(timespec="seconds"),
-             "notice": approvals["notice"], "institutions": [{"id": "eksu", "name": "Ekiti State University", "short": "EKSU", "city": "Ado-Ekiti"}],
+             "notice": notice, "scope": scope, "institutions": [{"id": "eksu", "name": "Ekiti State University", "short": "EKSU", "city": "Ado-Ekiti"}],
              "courses": [], "collections": []}
     courses = {}
     for p in papers:

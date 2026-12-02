@@ -10,10 +10,9 @@
      ExaminationResults · AnswerReview · MistakeNotebook · PerformanceOverview
    Routes:  #/app/pastq[/continue|/mistakes|/performance] · pastq/course/<id>
             · pastq/run · pastq/result/<attempt>
-   Data: the question bank is NOT bundled. On localhost only, approved and
-   verified questions are fetched on demand from /__pilot/pastq/ (served by
-   tools/pilot-server.js from the gitignored private-content folder). Anywhere
-   else no request is made and the page shows its empty state.
+   Data: the question bank is NOT bundled. Published (approved + verified)
+   papers are fetched on demand from /data/pastq/. On localhost the private
+   pilot (/__pilot/pastq/, tools/pilot-server.js) is tried first.
    Learner progress is stored in R.state.pastq and in the activity log
    (type "pastq"); question text never enters learner state.
    ========================================================================== */
@@ -28,17 +27,20 @@
 
   /* ---------- On-demand data (private pilot, local development only) ---------- */
   const PILOT_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  const BASE = "/__pilot/pastq/";
-  const bank = { state: PILOT_HOST ? "idle" : "none", loaded: new Set(), pending: new Map(), notice: "", indexPromise: null };
+  // Published papers live in /data/pastq/ (deployed). On localhost the private pilot server is tried first.
+  const BASES = PILOT_HOST ? ["/__pilot/pastq/", "/data/pastq/"] : ["/data/pastq/"];
+  let BASE = BASES[0];
+  const bank = { state: "idle", loaded: new Set(), pending: new Map(), notice: "", scope: "", indexPromise: null };
   const qmap = new Map();
   const getJSON = async (url) => { const r = await fetch(url, { cache: "no-store", credentials: "same-origin" }); if (!r.ok) throw Object.assign(new Error(`HTTP ${r.status}`), { status: r.status }); return r.json(); };
   function loadIndex() {
     if (bank.state === "ready" || bank.state === "none") return Promise.resolve();
     if (!bank.indexPromise) {
       bank.state = "loading";
-      bank.indexPromise = getJSON(`${BASE}index.json`).then((ix) => {
+      const tryIndex = (i) => getJSON(`${BASES[i]}index.json`).then((ix) => ((BASE = BASES[i]), ix)).catch((e) => (i + 1 < BASES.length && e.status === 404 ? tryIndex(i + 1) : Promise.reject(e)));
+      bank.indexPromise = tryIndex(0).then((ix) => {
         D.institutions = ix.institutions || []; D.collections = ix.collections || []; D.courses = ix.courses || [];
-        bank.notice = ix.notice || ""; bank.state = D.courses.length ? "ready" : "none";
+        bank.notice = ix.notice || ""; bank.scope = ix.scope || "private"; bank.state = D.courses.length ? "ready" : "none";
       }).catch((e) => { bank.state = e.status === 404 ? "none" : "error"; bank.indexPromise = null; });
     }
     return bank.indexPromise;
@@ -64,7 +66,7 @@
   }
   function ErrorState(view) {
     view.innerHTML = ui.empty({ icon: "refresh", title: "Couldn't load past questions", body: "Check your connection and try again.", action: ui.btn("Try again", { icon: "refresh", attrs: "data-retry" }) });
-    view.addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) { bank.state = PILOT_HOST ? "idle" : "none"; R.refresh(); } }, { once: true });
+    view.addEventListener("click", (e) => { if (e.target.closest("[data-retry]")) { bank.state = "idle"; R.refresh(); } }, { once: true });
   }
 
   /* ---------- Lookups ---------- */
@@ -83,7 +85,7 @@
   /* Source labelling keeps four kinds of content distinct; only "past" exists in the pilot. */
   const SOURCE_KIND = { past: "Historical EKSU exam question", compiled: "Compiled practice (not an EKSU paper)", generated: "Recalro practice question" };
   const sourceLine = (q) => { const c = coll(q.collection); return `${icon("info")}<span>${SOURCE_KIND[q.source?.kind] || "Practice question"} · ${esc(c?.code || "")} ${esc(c?.session || "")}, Q${q.number}. Answer checked and explanation written by Recalro, not EKSU.</span>`; };
-  const pilotNotice = () => (bank.notice ? `<details class="pq-notice is-pilot"><summary>${icon("lock")}<span><b>Private pilot</b> · not for distribution · not affiliated with EKSU</span>${icon("chevron-down")}</summary><p>${esc(bank.notice.replace(/^Private development pilot\.\s*/, ""))} Recalro is not affiliated with or endorsed by Ekiti State University.</p></details>` : "");
+  const pilotNotice = () => (bank.notice ? `<details class="pq-notice is-pilot"><summary>${icon("lock")}<span>${bank.scope === "public" ? "<b>Early access</b> · explanations by Recalro · not affiliated with EKSU" : "<b>Private pilot</b> · not for distribution · not affiliated with EKSU"}</span>${icon("chevron-down")}</summary><p>${esc(bank.notice.replace(/^Private development pilot\.\s*/, ""))} Recalro is not affiliated with or endorsed by Ekiti State University.</p></details>` : "");
 
   /* ---------- Learning record (from this learner's activity log) ---------- */
   // Only entries with a `course` belong to the real bank; older demo entries are ignored.

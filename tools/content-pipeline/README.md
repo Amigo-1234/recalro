@@ -14,7 +14,9 @@ npm run pilot                                          # http://127.0.0.1:8100/
 - serves `GET /__pilot/pastq/*.json` from `private-content/eksu/app-data/`
 - returns 403 for `/the-pdf`, `/private-content`, `/Recalro-EKSU-Materials` and `/tools`
 
-The frontend (`app/pastq.js`) requests `/__pilot/pastq/` only when the page is on `localhost`/`127.0.0.1`. Deployed builds make no request and ship no question data; the Past Questions page shows its empty state.
+Papers approved with `scope: "public"` in `approvals.json` are also exported to `data/pastq/` (committed and deployed). The live site loads only those. On `localhost` the app tries the private pilot first, then `data/pastq/`. Unapproved papers and held-back questions are never exported.
+
+**Published 2026-12-02 at the product owner's request, before publication clearance:** GST 118 2011/12 and GST 116 2016/17 (92 verified questions).
 
 > `npm run dev` (plain `server.js`) serves the whole project folder on all network interfaces, including the private folders. Use `npm run pilot` while those folders exist on disk. Hardening `server.js` is a backend change and is listed for review.
 

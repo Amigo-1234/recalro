@@ -1,0 +1,117 @@
+{
+ "generatedAt": "2026-12-02T03:46:42",
+ "notice": "Historical EKSU examination questions, transcribed from photographed papers. Answers checked and explanations written by Recalro, not by EKSU. Questions still under academic review are held back. Recalro is not affiliated with or endorsed by Ekiti State University.",
+ "scope": "public",
+ "institutions": [
+  {
+   "id": "eksu",
+   "name": "Ekiti State University",
+   "short": "EKSU",
+   "city": "Ado-Ekiti"
+  }
+ ],
+ "courses": [
+  {
+   "id": "eksu-gst116",
+   "institution": "eksu",
+   "code": "GST 116",
+   "title": "Introduction to Entrepreneurial Skills",
+   "level": 100,
+   "semester": 2,
+   "faculty": "General Studies",
+   "department": "Directorate of General Studies",
+   "collections": [
+    "eksu-gst116-2016-2017"
+   ],
+   "sessions": [
+    "2016/2017"
+   ],
+   "verifiedCount": 53
+  },
+  {
+   "id": "eksu-gst118",
+   "institution": "eksu",
+   "code": "GST 118",
+   "title": "History and Philosophy of Science",
+   "level": 100,
+   "semester": 2,
+   "faculty": "General Studies",
+   "department": "Directorate of General Studies",
+   "collections": [
+    "eksu-gst118-2011-2012"
+   ],
+   "sessions": [
+    "2011/2012"
+   ],
+   "verifiedCount": 39
+  }
+ ],
+ "collections": [
+  {
+   "id": "eksu-gst116-2016-2017",
+   "course": "eksu-gst116",
+   "institution": "eksu",
+   "code": "GST 116",
+   "title": "Introduction to Entrepreneurial Skills",
+   "session": "2016/2017",
+   "semester": 2,
+   "level": 100,
+   "faculty": "General Studies",
+   "department": "Directorate of General Studies",
+   "programme": null,
+   "kind": "past",
+   "authentic": true,
+   "verifiedCount": 53,
+   "extractedCount": 70,
+   "expectedQuestions": 70,
+   "heldBack": 17,
+   "paperNote": "",
+   "topics": {
+    "Trade and pricing": 3,
+    "Business planning": 3,
+    "Business ideas and innovation": 6,
+    "Business finance": 13,
+    "Risk": 2,
+    "The entrepreneur": 10,
+    "Business environment": 2,
+    "Marketing": 3,
+    "Forms of business": 7,
+    "Budgeting": 3,
+    "Management": 1
+   },
+   "approval": "public"
+  },
+  {
+   "id": "eksu-gst118-2011-2012",
+   "course": "eksu-gst118",
+   "institution": "eksu",
+   "code": "GST 118",
+   "title": "History and Philosophy of Science",
+   "session": "2011/2012",
+   "semester": 2,
+   "level": 100,
+   "faculty": "General Studies",
+   "department": "Directorate of General Studies",
+   "programme": null,
+   "kind": "past",
+   "authentic": true,
+   "verifiedCount": 39,
+   "extractedCount": 50,
+   "expectedQuestions": 50,
+   "heldBack": 11,
+   "paperNote": "",
+   "topics": {
+    "Astronomy and the solar system": 5,
+    "Chemistry and matter": 6,
+    "Biology and life": 4,
+    "Health and disease": 5,
+    "Environment": 5,
+    "History of science and technology": 5,
+    "Origin of life": 2,
+    "Scientific method": 1,
+    "Energy": 6
+   },
+   "approval": "public"
+  }
+ ]
+}

@@ -569,3 +569,6 @@ label.pq-chip-opt span { display: inline-flex; align-items: center; gap: 6px; mi
 .cbt-qnum { margin-right: 0; }
 .cbt-flag { flex: none; }
 @media (max-width: 359px) { .cbt-flag span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .cbt-flag { padding: 0 10px; } }
+
+/* Empty-state notice sits inside the dark hero: keep its text dark on the cream box. */
+.pq-hero .pq-notice, .pq-hero .pq-notice span { color: var(--ink); }
