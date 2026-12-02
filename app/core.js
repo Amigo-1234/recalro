@@ -177,8 +177,8 @@
   C.questPool = [
     { id: "review-20", title: "Review 20 flashcards", icon: "cards", target: 20, xp: 20, count: (a) => a.filter((x) => x.t === "review").length, route: "flashcards" },
     { id: "review-10", title: "Review 10 flashcards", icon: "cards", target: 10, xp: 15, count: (a) => a.filter((x) => x.t === "review").length, route: "flashcards" },
-    { id: "answer-10", title: "Answer 10 practice questions", icon: "zap", target: 10, xp: 25, count: (a) => a.filter((x) => x.t === "answer").length, route: "practice" },
-    { id: "correct-5", title: "Get 5 questions right", icon: "check", target: 5, xp: 20, count: (a) => a.filter((x) => x.t === "answer" && x.correct).length, route: "practice" },
+    { id: "answer-10", title: "Answer 10 practice questions", icon: "zap", target: 10, xp: 25, count: (a) => a.filter(R.isAnswer).length, route: "practice" },
+    { id: "correct-5", title: "Get 5 questions right", icon: "check", target: 5, xp: 20, count: (a) => a.filter((x) => R.isAnswer(x) && x.correct).length, route: "practice" },
     { id: "vault-1", title: "Save something to your vault", icon: "archive", target: 1, xp: 10, count: (a) => a.filter((x) => x.t === "vault").length, route: "vault" },
     { id: "xp-60", title: "Earn 60 XP from studying", icon: "bolt", target: 60, xp: 15, count: (a) => R.sum(a.filter((x) => x.t !== "quest" && x.t !== "bonus"), (x) => x.xp), route: "flashcards" },
     { id: "explain-1", title: "Explain a concept in your own words", icon: "quote", target: 1, xp: 15, count: (a) => a.filter((x) => x.t === "explain").length, route: "tutor/explain" },
@@ -188,10 +188,13 @@
     { id: "wk-reviews", title: "Review 100 cards this week", icon: "cards", target: 100, xp: 60, gems: 20, count: (a) => a.filter((x) => x.t === "review").length },
     { id: "wk-exams", title: "Finish 3 practice exams", icon: "clipboard", target: 3, xp: 50, gems: 20, count: (a) => a.filter((x) => x.t === "exam").length },
     { id: "wk-days", title: "Study on 5 different days", icon: "calendar", target: 5, xp: 70, gems: 25, count: (a) => new Set(a.map((x) => R.dayKey(x.at))).size },
-    { id: "wk-accuracy", title: "Answer 25 questions correctly", icon: "target", target: 25, xp: 50, gems: 20, count: (a) => a.filter((x) => (x.t === "answer" && x.correct) || (x.t === "review" && (x.rating === "Good" || x.rating === "Easy"))).length },
+    { id: "wk-accuracy", title: "Answer 25 questions correctly", icon: "target", target: 25, xp: 50, gems: 20, count: (a) => a.filter((x) => (R.isAnswer(x) && x.correct) || (x.t === "review" && (x.rating === "Good" || x.rating === "Easy"))).length },
   ];
   // Estimated minutes per activity, used for "est. study time".
   C.minutes = { review: 0.5, answer: 1.5, exam: 0, summary: 3, explain: 5, chat: 1, vault: 1, quest: 0, bonus: 0, material: 0 };
+  /* Practice answers that count towards quests: classic practice plus past questions,
+     except past-question repeats that earned no XP (so retries can't farm quests). */
+  R.isAnswer = (x) => x.t === "answer" || (x.t === "pastq" && x.course && !x.repeat);
   C.xp = { review: { Again: 4, Hard: 7, Good: 10, Easy: 10 }, answerCorrect: 10, answerWrong: 3, examFinish: 20, summary: 10, explain: 15, chat: 2, vault: 5 };
 
   /* ---------- Local store ---------- */
@@ -524,6 +527,8 @@
       const w = weak[0];
       recs.push({ icon: "target", tone: "orange", title: `Revise ${w.module.name}`, body: `You've missed ${w.errors} of your last ${w.attempts} attempts on ${w.module.name} (${w.module.subject.name}). Spend 10 minutes revising it.`, action: { label: "Revise this topic", route: `flashcards?module=${w.id}` }, reason: "From your review ratings and practice answers" });
     }
+    const pqDue = R.pastq?.dueCount?.() || 0;
+    if (pqDue) recs.push({ icon: "target", tone: "orange", title: `${R.plural(pqDue, "past-question mistake")} to revise`, body: "Questions you missed are due for another try. Getting them right on a later day is what makes them stick.", action: { label: "Revise mistakes", route: "pastq/mistakes" }, reason: "From your Past Questions mistake notebook" });
     if (due.length) recs.push({ icon: "refresh", tone: "teal", title: `${R.plural(due.length, "card")} ready for review`, body: "These are due now according to your spaced-repetition schedule. Reviewing on time strengthens recall.", action: { label: "Start review", route: "review" }, reason: "From your review schedule" });
     const soon = R.state.deadlines.map((d) => ({ ...d, days: Math.round((R.startOfDay(d.date) - R.startOfDay()) / 86400000) })).filter((d) => d.days >= 0 && d.days <= 14).sort((a, b) => a.days - b.days)[0];
     if (soon) recs.push({ icon: "gauge", tone: "teal", title: `${soon.title} is ${R.inDays(soon.date)}`, body: "Check how prepared you are and what to focus on before then.", action: { label: "Check readiness", route: `readiness?subject=${soon.subject || "thermo"}` }, reason: "From your planner deadlines" });

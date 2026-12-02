@@ -738,7 +738,8 @@
     document.addEventListener("keydown", onKey);
 
     drawThread();
-    if (ctx.query.topic) composer.setValue(`Help me understand ${ctx.query.topic}`);
+    if (ctx.query.ask) composer.setValue(String(ctx.query.ask).slice(0, 1500)); // prefilled from Past Questions; the learner reviews it before sending
+    else if (ctx.query.topic) composer.setValue(`Help me understand ${ctx.query.topic}`);
     if (!phone()) composer.focus();
     return () => { closeVoiceMode(); composer.stopDictation(); stopStream(); document.removeEventListener("keydown", onKey); window.removeEventListener("pagehide", flushVoiceUsageOnPageHide); };
   }
